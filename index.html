@@ -34,7 +34,9 @@ button.g{background:#ffedd5;color:var(--ink)}button.wa{background:#16a34a}
 label.t{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
 .hist{font-size:14px;line-height:1.9}
 .acts{display:flex;gap:8px;margin-top:10px}.acts button{flex:1}
-@keyframes pop{from{opacity:0;transform:scale(.85)}}</style></head><body>
+@keyframes pop{from{opacity:0;transform:scale(.85)}}</style><style>/* simfix-2026-12-06 tap targets: min touch size 44x44px (simulation #5) */
+button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]{min-height:44px;min-width:44px}
+</style></head><body>
 <header><h1>🎡 دوّرها</h1><p>ناكل فين؟ نتفرج على إيه؟ مين يدفع؟ العجلة تحسم.</p></header>
 <main>
 <div class="card"><div class="scroll" id="pr"></div></div>
