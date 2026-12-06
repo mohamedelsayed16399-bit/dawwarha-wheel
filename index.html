@@ -50,6 +50,7 @@ label.t{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
 <div class="card"><b>شكل العجلة</b><div class="scroll" id="thm" style="margin-top:8px"></div></div>
 <div class="card"><div class="row"><input id="ni" placeholder="ضيف اختيار (للأكبر حظًا اكتب: كشري x3)" maxlength="26"><button class="b" id="btn-add">أضف</button></div>
 <div class="opts" id="ol"></div><div class="mut" style="margin-top:8px" id="hint"></div></div>
+<div class="card"><b>💾 عجلاتي المحفوظة</b><div class="row" style="margin-top:8px"><input id="sv-name" placeholder="اسم العجلة" maxlength="24"><button class="b" id="btn-save">احفظ</button></div><div class="scroll" id="sv-list" style="margin-top:8px"></div></div>
 <div class="card"><b>👥 قسّم فرق</b><div class="mut" style="margin:4px 0 8px">بيقسم الاختيارات اللي فوق (الأسماء) على فرق بالعشوائي.</div><div class="row"><select id="tn" style="font:inherit;padding:10px;border:1.5px solid #fed7aa;border-radius:10px"><option>2</option><option>3</option><option>4</option><option>5</option></select><button class="b" id="btn-teams">قسّم</button><button class="b wa" id="btn-share-t">ابعت 💬</button></div><div id="tm" style="margin-top:10px"></div></div>
 <div class="card"><b>آخر النتايج</b><div class="hist" id="hist"><span class="mut">لسه ما دورتش</span></div></div>
 </main>
@@ -130,8 +131,16 @@ function shareImg(){const r=$('res').textContent.replace('🎉 ','');if(!r||r===
  g.fillStyle='#fff';g.font='32px sans-serif';g.fillText('اتحسمت بـ دوّرها 🎡',540,1295);
  c.toBlob(async b=>{const f=new File([b],'dawwarha.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dawwarha.png';a.click()})}
 function shareWheel(){if(O.length<2)return alert('ضيف اختيارين');window.open('https://wa.me/?text='+encodeURIComponent('🎡 دوّر العجلة دي معايا'+(cur?' ('+cur+')':'')+':\n'+link()),'_blank')}
+function savedW(){try{return JSON.parse(localStorage.getItem('dws')||'[]')}catch(e){return[]}}
+function renderSaved(){const L=savedW();$('sv-list').innerHTML=L.length?L.map((s,i)=>`<button class="pc" data-sv="${i}">${esc(s.n)} (${s.O.length})</button><button class="pc" data-svd="${i}" title="مسح">✕</button>`).join(''):'<span class="mut">لسه ما حفظتش عجلة</span>'}
+function saveWheel(){const n=$('sv-name').value.trim();if(!n)return alert('اكتب اسم العجلة');if(O.length<2)return alert('ضيف اختيارين الأول');const L=savedW();const i=L.findIndex(s=>s.n===n);const e={n,O:O.slice(),cur};if(i>=0)L[i]=e;else L.push(e);try{localStorage.setItem('dws',JSON.stringify(L))}catch(e){}$('sv-name').value='';renderSaved()}
+function loadSaved(i){const s=savedW()[i];if(!s)return;O=s.O.slice();cur=s.cur||'';$('res').textContent='';document.querySelectorAll('#pr .pc').forEach(b=>b.classList.toggle('on',b.textContent===cur));upd()}
+function delSaved(i){const L=savedW();L.splice(i,1);try{localStorage.setItem('dws',JSON.stringify(L))}catch(e){}renderSaved()}
+$('btn-save').addEventListener('click',saveWheel);
+$('sv-list').addEventListener('click',e=>{const d=e.target.closest('[data-svd]');if(d)return delSaved(+d.dataset.svd);const b=e.target.closest('[data-sv]');if(b)loadSaved(+b.dataset.sv)});
 try{const h=location.hash.slice(1);if(h){const d=JSON.parse(decodeURIComponent(escape(atob(h))));O=d.O;cur=d.cur||''}else{const l=JSON.parse(localStorage.getItem('dw')||'null');if(l&&l.O&&l.O.length){O=l.O;cur=l.cur||''}else loadP(names[0])}}catch(e){loadP(names[0])}
 if(!O.length)loadP(names[0]);document.querySelectorAll('#pr .pc').forEach(b=>b.classList.toggle('on',b.textContent===cur));try{const t=localStorage.getItem('dwt');setTh(t&&THEMES[t]?t:'🔥 دافي')}catch(e){setTh('🔥 دافي')}
+renderSaved();
 </script>
 <!-- muse-fix: localStorage export/import -->
 <div style="margin:12px;text-align:center">
