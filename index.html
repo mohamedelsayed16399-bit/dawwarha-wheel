@@ -31,7 +31,7 @@ button.g{background:#ffedd5;color:var(--ink)}button.wa{background:#16a34a}
 .op b{background:#fee2e2;color:#dc2626;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px}
 .sw{width:12px;height:12px;border-radius:50%}
 .mut{color:var(--mut);font-size:13px}
-label.t{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+label.t{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;min-height:44px}label.t input[type="checkbox"]{width:22px;height:22px;min-width:22px;flex:none;accent-color:#be123c}
 .hist{font-size:14px;line-height:1.9}
 .acts{display:flex;gap:8px;margin-top:10px}.acts button{flex:1}
 @keyframes pop{from{opacity:0;transform:scale(.85)}}</style><style>/* simfix-2026-12-06 tap targets: min touch size 44x44px (simulation #5) */
@@ -135,14 +135,15 @@ function shareImg(){const r=$('res').textContent.replace('🎉 ','');if(!r||r===
  g.fillStyle='#fff';g.font='32px sans-serif';g.fillText('اتحسمت بـ دوّرها 🎡',540,1295);
  c.toBlob(async b=>{const f=new File([b],'dawwarha.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dawwarha.png';a.click()})}
 function shareWheel(){if(O.length<2)return museToast('ضيف اختيارين');window.open('https://wa.me/?text='+encodeURIComponent('🎡 دوّر العجلة دي معايا'+(cur?' ('+cur+')':'')+':\n'+link()),'_blank')}
-function savedW(){try{return JSON.parse(localStorage.getItem('dws')||'[]')}catch(e){return[]}}
+function museValidO(v){return Array.isArray(v)?v.filter(x=>typeof x==='string'&&x.length).slice(0,24):null}
+function savedW(){try{const L=JSON.parse(localStorage.getItem('dws')||'[]');if(!Array.isArray(L))return[];return L.filter(s=>s&&typeof s==='object'&&!Array.isArray(s)).map(s=>({n:typeof s.n==='string'?s.n:'',O:museValidO(s.O)||[],cur:typeof s.cur==='string'?s.cur:''})).filter(s=>s.n);}catch(e){return[]}}
 function renderSaved(){const L=savedW();$('sv-list').innerHTML=L.length?L.map((s,i)=>`<button class="pc" data-sv="${i}">${esc(s.n)} (${s.O.length})</button><button class="pc" data-svd="${i}" title="مسح">✕</button>`).join(''):'<span class="mut">لسه ما حفظتش عجلة</span>'}
 function saveWheel(){const n=$('sv-name').value.trim();if(!n)return museToast('اكتب اسم العجلة');if(O.length<2)return museToast('ضيف اختيارين الأول');const L=savedW();const i=L.findIndex(s=>s.n===n);const e={n,O:O.slice(),cur};if(i>=0)L[i]=e;else L.push(e);try{localStorage.setItem('dws',JSON.stringify(L))}catch(e){}$('sv-name').value='';renderSaved()}
-function loadSaved(i){const s=savedW()[i];if(!s)return;O=s.O.slice();cur=s.cur||'';$('res').textContent='';document.querySelectorAll('#pr .pc').forEach(b=>b.classList.toggle('on',b.textContent===cur));upd()}
+function loadSaved(i){const s=savedW()[i];if(!s||!Array.isArray(s.O))return;O=s.O.slice();cur=s.cur||'';$('res').textContent='';document.querySelectorAll('#pr .pc').forEach(b=>b.classList.toggle('on',b.textContent===cur));upd()}
 function delSaved(i){const L=savedW();L.splice(i,1);try{localStorage.setItem('dws',JSON.stringify(L))}catch(e){}renderSaved()}
 $('btn-save').addEventListener('click',saveWheel);
 $('sv-list').addEventListener('click',e=>{const d=e.target.closest('[data-svd]');if(d)return delSaved(+d.dataset.svd);const b=e.target.closest('[data-sv]');if(b)loadSaved(+b.dataset.sv)});
-try{const h=location.hash.slice(1);if(h){const d=JSON.parse(decodeURIComponent(escape(atob(h))));O=d.O;cur=d.cur||''}else{const l=JSON.parse(localStorage.getItem('dw')||'null');if(l&&l.O&&l.O.length){O=l.O;cur=l.cur||''}else loadP(names[0])}}catch(e){loadP(names[0])}
+try{const h=location.hash.slice(1);if(h){const d=JSON.parse(decodeURIComponent(escape(atob(h))));const oo=museValidO(d&&d.O);if(oo&&oo.length){O=oo;cur=typeof d.cur==='string'?d.cur:''}else loadP(names[0])}else{const l=JSON.parse(localStorage.getItem('dw')||'null');const oo=museValidO(l&&l.O);if(oo&&oo.length){O=oo;cur=typeof l.cur==='string'?l.cur:''}else loadP(names[0])}}catch(e){loadP(names[0])}
 if(!O.length)loadP(names[0]);document.querySelectorAll('#pr .pc').forEach(b=>b.classList.toggle('on',b.textContent===cur));try{const t=localStorage.getItem('dwt');setTh(t&&THEMES[t]?t:'🔥 دافي')}catch(e){setTh('🔥 دافي')}
 renderSaved();
 </script>
