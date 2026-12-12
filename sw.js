@@ -1,5 +1,5 @@
 // service worker — التحديثات توصل للمستخدم على طول، والأوفلاين لسه شغال
-const CACHE = 'dawwarha-wheel-v8';
+const CACHE = 'dawwarha-wheel-v9';
 const PREFIX = 'dawwarha-wheel-';
 const CORE = ['./', './index.html'];
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
